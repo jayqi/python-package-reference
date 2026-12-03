@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           cache-suffix: "release"
 
@@ -109,7 +109,7 @@ jobs:
     name: Upload package to Test PyPI
     needs: build-and-inspect-package
     runs-on: ubuntu-latest
-    environment: release  # Required for PyPI trusted publishing
+    environment: testpypi  # Required for PyPI trusted publishing
     permissions:
       id-token: write  # Required for PyPI trusted publishing
 
@@ -130,7 +130,7 @@ jobs:
     needs: upload-to-test-pypi
     if: ${{ !inputs.dry-run }}
     runs-on: ubuntu-latest
-    environment: release  # Required for PyPI trusted publishing
+    environment: pypi  # Required for PyPI trusted publishing
     permissions:
       id-token: write  # Required for PyPI trusted publishing
 
@@ -144,7 +144,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@v1.14.3
 
   create-github-release:
-    name: Create GitHub release
+    name: Create GitHub release${{ inputs.dry-run && ' (dry run)' || '' }}
     needs: [upload-to-test-pypi, upload-to-prod-pypi]
     if: ${{ !cancelled()
             && needs.upload-to-test-pypi.result == 'success'
